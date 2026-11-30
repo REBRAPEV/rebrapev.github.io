@@ -1,0 +1,140 @@
+---
+layout: default
+title: Infraestrutura de pesquisa
+permalink: /infraestrutura/
+description: "Catálogo de equipamentos e técnicas disponíveis nos laboratórios da REBRAPEV, com condições de acesso e contato para colaboração."
+---
+{%- comment -%}
+  Infrastructure catalogue. One card per file in _infraestrutura/ (see
+  README.md). Filters run in the browser (assets/js/infraestrutura.js); without
+  JavaScript every card is shown and the filter panel stays hidden. Technique
+  and access filters match single instruments: with "Análise térmica" and
+  "Multiusuário" ticked, a lab is shown only if one instrument is both.
+{%- endcomment -%}
+{%- assign vocab = site.data.infraestrutura -%}
+{%- assign labs = site.infraestrutura | sort: 'title' -%}
+{%- assign n_equip = 0 -%}
+{%- for lab in labs -%}{%- assign n_equip = n_equip | plus: lab.equipamentos.size -%}{%- endfor -%}
+
+<section class="cat-top">
+  <div class="wrap">
+    <p class="eyebrow">Catálogo da rede</p>
+    <h1>Infraestrutura de pesquisa</h1>
+    <p class="lead">Equipamentos e técnicas disponíveis nos laboratórios da REBRAPEV, em universidades, institutos, empresas e prestadores de serviço, com condições de acesso e contato para colaboração.</p>
+  </div>
+</section>
+
+<div class="wrap cat-body">
+{%- if labs.size == 0 %}
+  <div class="callout cat-empty">
+    <strong>O catálogo está em formação.</strong><br>
+    Estamos reunindo as informações dos laboratórios da rede. Para incluir o seu, envie um texto livre descrevendo o laboratório e seus equipamentos, no formato que preferir, para o contato indicado em <a href="{{ '/contato/' | relative_url }}">Contato</a>. Nós organizamos as informações e enviamos uma prévia para sua aprovação antes da publicação.
+  </div>
+{%- else %}
+  <div class="cat-layout">
+    <aside class="cat-filters" data-cat-filters hidden aria-label="Filtros">
+      <label class="cat-search">
+        <span class="visually-hidden">Buscar</span>
+        <input type="search" data-cat-q placeholder="Buscar: DSC, Raman, cidade…" autocomplete="off">
+      </label>
+
+      <details class="cat-details" data-cat-details open>
+      <summary>Filtros</summary>
+      <div class="cat-groups">
+      <fieldset class="cat-group">
+        <legend>Técnica</legend>
+        {%- for c in vocab.categorias %}
+        {%- assign n = 0 %}
+        {%- for lab in labs %}{% assign hits = lab.equipamentos | where: 'categoria', c.id %}{% assign n = n | plus: hits.size %}{% endfor %}
+        {%- if n > 0 %}
+        <label class="cat-opt"><input type="checkbox" name="tecnica" value="{{ c.id }}"><span>{{ c.nome }}</span><span class="cat-opt__n">{{ n }}</span></label>
+        {%- endif %}
+        {%- endfor %}
+      </fieldset>
+
+      <fieldset class="cat-group">
+        <legend>Acesso</legend>
+        {%- for a in vocab.acessos %}
+        {%- assign n = 0 %}
+        {%- for lab in labs %}{% assign hits = lab.equipamentos | where: 'acesso', a.id %}{% assign n = n | plus: hits.size %}{% endfor %}
+        {%- if n > 0 %}
+        <label class="cat-opt"><input type="checkbox" name="acesso" value="{{ a.id }}"><span>{{ a.nome }}</span><span class="cat-opt__n">{{ n }}</span></label>
+        {%- endif %}
+        {%- endfor %}
+      </fieldset>
+
+      {%- assign ufs = labs | map: 'uf' | compact | uniq | sort %}
+      <fieldset class="cat-group">
+        <legend>Estado</legend>
+        <select name="uf" class="cat-select">
+          <option value="">Todos os estados</option>
+          {%- for uf in ufs %}
+          <option value="{{ uf }}">{{ uf }}</option>
+          {%- endfor %}
+        </select>
+      </fieldset>
+
+      <fieldset class="cat-group">
+        <legend>Tipo de instituição</legend>
+        {%- for s in vocab.setores %}
+        {%- assign hits = labs | where: 'setor', s.id %}
+        {%- if hits.size > 0 %}
+        <label class="cat-opt"><input type="checkbox" name="setor" value="{{ s.id }}"><span>{{ s.nome }}</span><span class="cat-opt__n">{{ hits.size }}</span></label>
+        {%- endif %}
+        {%- endfor %}
+      </fieldset>
+      </div>
+      </details>
+    </aside>
+
+    <div class="cat-results">
+      <div class="cat-results__head">
+        <p class="cat-count" data-cat-count aria-live="polite"><strong>{{ labs.size }} {% if labs.size == 1 %}laboratório{% else %}laboratórios{% endif %}</strong> · {{ n_equip }} {% if n_equip == 1 %}equipamento{% else %}equipamentos{% endif %}</p>
+        <button type="button" class="cat-clear" data-cat-clear hidden>Limpar filtros</button>
+      </div>
+
+      <div class="cat-grid">
+        {%- for lab in labs %}
+        {%- capture search -%}
+          {{ lab.title }} {{ lab.sigla }} {{ lab.instituicao }} {{ lab.unidade }} {{ lab.cidade }} {{ lab.uf }} {{ lab.responsavel }}
+          {%- for eq in lab.equipamentos %} {{ eq.tipo }} {{ eq.modelo }} {{ eq.capacidades }}{% assign c = vocab.categorias | where: 'id', eq.categoria | first %} {{ c.nome }}{% endfor -%}
+        {%- endcapture %}
+        {%- assign lab_cats = lab.equipamentos | map: 'categoria' | uniq %}
+        {%- assign lab_acessos = lab.equipamentos | map: 'acesso' | uniq %}
+        <article class="lab-card" data-uf="{{ lab.uf }}" data-setor="{{ lab.setor }}" data-search="{{ search | strip_newlines | normalize_whitespace | downcase | escape }}">
+          <h2 class="lab-card__title"><a href="{{ lab.url | relative_url }}">{{ lab.title }}</a></h2>
+          <p class="lab-card__where">{{ lab.instituicao }}{% if lab.cidade %} · {{ lab.cidade }}{% if lab.uf %}, {{ lab.uf }}{% endif %}{% endif %}</p>
+          {%- if lab_cats.size > 0 %}
+          <ul class="lab-tags">
+            {%- for c in vocab.categorias %}{% if lab_cats contains c.id %}<li class="lab-tag">{{ c.nome }}</li>{% endif %}{% endfor %}
+          </ul>
+          {%- endif %}
+          <ul class="lab-card__eq">
+            {%- for eq in lab.equipamentos %}
+            <li data-cat="{{ eq.categoria }}" data-acesso="{{ eq.acesso }}"{% if forloop.index > 4 %} data-extra hidden{% endif %}><b>{{ eq.tipo }}</b><span>{{ eq.capacidades }}</span></li>
+            {%- endfor %}
+          </ul>
+          {%- if lab.equipamentos.size > 4 %}
+          {%- assign more = lab.equipamentos.size | minus: 4 %}
+          <p class="lab-card__more" data-more>+ {{ more }} {% if more == 1 %}outro equipamento{% else %}outros equipamentos{% endif %}</p>
+          {%- endif %}
+          <div class="lab-card__foot">
+            <span class="lab-card__access">
+              {%- for a in vocab.acessos %}{% if lab_acessos contains a.id %}<span class="lab-access">{{ a.nome }}</span>{% endif %}{% endfor -%}
+            </span>
+            <span class="lab-card__link" aria-hidden="true">Ver laboratório →</span>
+          </div>
+        </article>
+        {%- endfor %}
+      </div>
+      <p class="cat-none" data-cat-none hidden>Nenhum laboratório corresponde aos filtros escolhidos.</p>
+
+      <div class="callout cat-add">
+        <strong>Seu laboratório não está no catálogo, ou algo mudou?</strong><br>
+        Envie um texto livre com as informações, no formato que preferir, para o contato indicado em <a href="{{ '/contato/' | relative_url }}">Contato</a>. Novos laboratórios e correções são incluídos ao longo de todo o ano.
+      </div>
+    </div>
+  </div>
+  <script src="{{ '/assets/js/infraestrutura.js' | relative_url }}" defer></script>
+{%- endif %}
+</div>

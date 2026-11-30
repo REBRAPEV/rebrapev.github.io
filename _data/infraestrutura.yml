@@ -1,0 +1,59 @@
+# Controlled vocabularies for the infrastructure catalogue (/infraestrutura/).
+#
+# Each lab file in _infraestrutura/ uses the ids below; the site shows the
+# names. scripts/planilha_para_fichas.py reads this file too, and accepts
+# either the id or the name in the spreadsheet (case and accents ignored).
+# To add a value, add it here: the filters and the sync script pick it up.
+
+categorias:
+  - id: termica
+    nome: Análise térmica
+  - id: espectroscopia
+    nome: Espectroscopia
+  - id: difracao-espalhamento
+    nome: Difração e espalhamento
+  - id: microscopia
+    nome: Microscopia
+  - id: fusao-processamento
+    nome: Fusão e processamento
+  - id: mecanicas-opticas
+    nome: Propriedades mecânicas e ópticas
+  - id: computacao
+    nome: Simulação e computação
+  - id: outros
+    nome: Outras técnicas
+
+acessos:
+  - id: interno
+    nome: Uso interno
+  - id: colaboracao
+    nome: Colaboração
+  - id: multiusuario
+    nome: Multiusuário
+  - id: servico
+    nome: Prestação de serviço
+
+setores:
+  - id: academia
+    nome: Universidade ou instituto
+  - id: industria
+    nome: Empresa
+  - id: servico
+    nome: Prestador de serviço
+
+# The six themes of /pesquisa/.
+temas:
+  - id: estrutura-propriedades
+    nome: Estrutura e propriedades
+  - id: processamento-cristalizacao
+    nome: Processamento e cristalização
+  - id: caracterizacao-modelagem
+    nome: Caracterização e modelagem
+  - id: vidros-funcionais
+    nome: Vidros funcionais e aplicações
+  - id: educacao-divulgacao
+    nome: Educação, memória e divulgação
+  - id: interacao-inovacao
+    nome: Interação e inovação
+
+ufs: [AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO]

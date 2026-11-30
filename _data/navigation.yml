@@ -5,6 +5,10 @@ main:
     url: /rede/
   - title: Pesquisa
     url: /pesquisa/
+  # Shown only once _infraestrutura/ holds at least one lab.
+  - title: Infraestrutura
+    url: /infraestrutura/
+    requires: infraestrutura
   - title: Notícias
     url: /noticias/
   - title: Eventos

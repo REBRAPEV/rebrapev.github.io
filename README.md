@@ -11,6 +11,8 @@ Source for the REBRAPEV organization website at https://rebrapev.github.io.
 - `assets/images/`: logo, icons and photographs (event photos in `assets/images/eventos/<slug>/`)
 - `_eventos/`: one Markdown file per event (Jekyll collection, see below)
 - `_noticias/`: one Markdown file per news item (Jekyll collection, see below)
+- `_infraestrutura/`: one Markdown file per lab in the infrastructure catalogue (see below)
+- `scripts/planilha_para_fichas.py`: writes `_infraestrutura/` from the Google Sheet
 - `assets/js/theme.js`: light/dark theme toggle
 - root Markdown files: public site sections
 
@@ -89,6 +91,101 @@ below it, newest first.
 3. Write a short text in Portuguese below the front matter, in our own words.
    For external articles, summarise and link; do not copy the original text or
    its photos.
+
+## Infrastructure catalogue
+
+The catalogue at `/infraestrutura/` lists one card per lab, with filters by
+technique, access, state and type of institution. Each lab is one file in
+`_infraestrutura/`, published at `/infraestrutura/<file name>/`. The page and the
+"Infraestrutura" menu entry appear on their own once the folder holds a lab; while
+it is empty, the page shows how to send information.
+
+Names shown for techniques, access types, sectors and research themes come from
+`_data/infraestrutura.yml`. Lab files use the ids from that file. To add a value
+(say, a new technique), add it there.
+
+### Source of the data: the Google Sheet
+
+The labs are kept in a Google Sheet with two tabs:
+
+| Tab | One row per | Columns |
+| --- | --- | --- |
+| `Laboratorios` | lab | `id`, `publicar`, `nome`, `sigla`, `instituição`, `unidade`, `cidade`, `uf`, `setor`, `responsável`, `contato`, `site`, `agendamento`, `temas`, `descrição`, `foto`, `foto_alt`, `atualizado` |
+| `Equipamentos` | instrument | `laboratório` (the lab's `id`), `tipo`, `categoria`, `modelo`, `capacidades`, `acesso` |
+
+- `id`: short, lower case, hyphens, unique, e.g. `ufscar-vitroceramicas`. It is the
+  page address and links the instruments to their lab.
+- `publicar`: `sim` only once the lab has approved its card. Rows without it are
+  never published, and a lab switched back to `não` is removed from the site.
+- `setor`, `categoria`, `acesso` and `temas` take the ids or the names in
+  `_data/infraestrutura.yml` (accents and capitals do not matter). `temas` takes
+  several, separated by commas.
+- `atualizado`: date of the lab's last confirmation (`AAAA-MM-DD` or `DD/MM/AAAA`).
+- `foto`: a path such as `/assets/images/infraestrutura/<id>.jpg`, with the photo
+  added to the repository.
+- Required for publication: `id`, `nome`, `instituição`, `cidade`, `uf`,
+  `responsável`, `contato`. A lab missing one is skipped with a warning.
+
+Private notes (who was contacted, consent e-mails) go in a third tab that is
+**not** published.
+
+### Sync from the sheet to the site
+
+`.github/workflows/sync-infraestrutura.yml` runs every day at 06:17 (São Paulo)
+and on demand. It downloads the two tabs as CSV, runs
+`scripts/planilha_para_fichas.py`, and commits any change to `_infraestrutura/`,
+which republishes the site (the same mechanism as the hero-image workflow).
+
+One-time setup:
+
+1. In the sheet: File → Share → Publish to the web. Publish the `Laboratorios`
+   tab as CSV and copy the link; do the same for `Equipamentos`. Publish only
+   these two tabs: what they contain becomes public.
+2. In GitHub: Settings → Secrets and variables → Actions → Variables. Add
+   `INFRA_LABORATORIOS_CSV` and `INFRA_EQUIPAMENTOS_CSV` with the two links.
+3. Actions → Sync infrastructure catalogue → Run workflow, to sync now instead
+   of waiting for the next day. The run summary lists any warnings (unknown
+   category, missing contact, instrument without a lab).
+
+The script stops without changing anything if a tab cannot be read, so an
+unpublished or broken sheet never empties the catalogue. To run it locally:
+
+```bash
+pip install pyyaml
+python3 scripts/planilha_para_fichas.py --laboratorios <CSV link or file> --equipamentos <CSV link or file>
+```
+
+### Hand-written lab files
+
+A lab can also be added directly as `_infraestrutura/<id>.md`, without the sheet.
+The sync never touches files that lack the line `gerado: planilha`.
+
+```yaml
+---
+title: "Laboratório de Vitrocerâmicas"
+sigla: "LaVC"                   # optional
+instituicao: "Universidade ..."
+unidade: "Departamento de ..."  # optional
+cidade: "São Carlos"
+uf: SP
+setor: academia                 # academia | industria | servico
+responsavel: "Nome Sobrenome"
+contato: "lab@instituicao.br"
+site: "https://..."             # optional
+agendamento: "https://..."      # optional: booking page, multi-user system or a sentence
+temas: [processamento-cristalizacao, estrutura-propriedades]
+equipamentos:
+  - tipo: "DSC"
+    categoria: termica
+    modelo: ""                  # optional
+    capacidades: "até 1500 °C; ar, N2 ou Ar"
+    acesso: multiusuario        # interno | colaboracao | multiusuario | servico
+foto: ""                        # optional
+foto_alt: ""
+atualizado: 2027-02-10
+---
+Two or three sentences about the lab, in Portuguese.
+```
 
 ## Local preview
 

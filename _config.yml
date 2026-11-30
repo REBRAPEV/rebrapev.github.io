@@ -19,6 +19,12 @@ collections:
   noticias:
     output: true
     permalink: /noticias/:name/
+  # One file per lab, published at /infraestrutura/<file name>/. Files with
+  # "gerado: planilha" are written by scripts/planilha_para_fichas.py from
+  # the Google Sheet; others are edited by hand (see README.md).
+  infraestrutura:
+    output: true
+    permalink: /infraestrutura/:name/
 
 defaults:
   - scope:
@@ -31,6 +37,11 @@ defaults:
       type: noticias
     values:
       layout: noticia
+  - scope:
+      path: ""
+      type: infraestrutura
+    values:
+      layout: laboratorio
 
 plugins:
   - jekyll-feed
@@ -44,6 +55,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - scripts
 
 sass:
   style: compressed

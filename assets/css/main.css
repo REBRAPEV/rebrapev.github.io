@@ -230,6 +230,10 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -.025em; color: var(--text); }
 .home-news .event-item__title { margin: 0 0 8px; font-size: clamp(1.3rem, 2.6vw, 1.7rem); }
 .home-news .event-item__summary { color: var(--muted); font-size: 1rem; max-width: 820px; }
 .home-news .news-item__more { color: var(--brand); font-weight: 680; font-size: .92rem; }
+.home-news__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.news-item--compact { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px 26px; }
+.home-news .news-item--compact .event-item__meta { margin: 0 0 4px; font-size: .8rem; }
+.home-news .news-item--compact .event-item__title { margin: 0; font-size: 1.02rem; line-height: 1.38; }
 .home-news__all { margin: 16px 0 0; font-size: .95rem; }
 .home-news__all a { text-decoration: none; font-weight: 650; }
 
@@ -273,6 +277,7 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -.025em; color: var(--text); }
   .event-card { grid-template-columns: 1fr; gap: 10px; }
   .event-card .button { justify-self: start; }
   .meeting-gallery { grid-template-columns: 1fr; }
+  .home-news__more { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {

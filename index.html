@@ -22,14 +22,23 @@ description: "REBRAPEV — rede brasileira para pesquisa, formação e colabora�
 </section>
 
 {%- comment -%}
-  Latest news item from _noticias/.
+  News from _noticias/: the latest item as a large card, then the next two
+  as short cards (date and title only).
 {%- endcomment -%}
-{%- assign latest_news = site.noticias | sort: 'date' | last -%}
+{%- assign home_news = site.noticias | sort: 'date' | reverse -%}
+{%- assign latest_news = home_news | first -%}
 {%- if latest_news %}
 <section class="section tinted home-news">
   <div class="wrap">
     <p class="eyebrow">Notícias</p>
     {% include news-card.html item=latest_news heading='h2' featured=true %}
+    {%- if home_news.size > 1 %}
+    <div class="home-news__more">
+      {%- for item in home_news limit: 2 offset: 1 %}
+      {% include news-card.html item=item heading='h3' compact=true %}
+      {%- endfor %}
+    </div>
+    {%- endif %}
     <p class="home-news__all"><a href="{{ '/noticias/' | relative_url }}">Todas as notícias →</a></p>
   </div>
 </section>

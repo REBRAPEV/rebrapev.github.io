@@ -1,0 +1,90 @@
+---
+layout: default
+---
+{%- comment -%}
+  Lab page for documents in _infraestrutura/ (see README.md, "Infrastructure
+  catalogue"). Category, access, sector and theme ids are turned into names
+  through _data/infraestrutura.yml.
+{%- endcomment -%}
+{%- assign vocab = site.data.infraestrutura -%}
+{%- assign setor = vocab.setores | where: 'id', page.setor | first -%}
+<article class="wrap lab-page">
+  <p class="event-back"><a href="{{ '/infraestrutura/' | relative_url }}">← Catálogo de infraestrutura</a></p>
+  <div class="lab-page__grid">
+    <div class="lab-page__main">
+      <header>
+        <p class="eyebrow">{{ setor.nome | default: 'Laboratório' }}</p>
+        <h1>{{ page.title }}{% if page.sigla and page.sigla != '' %} <span class="lab-page__sigla">({{ page.sigla }})</span>{% endif %}</h1>
+        <p class="lab-page__where">
+          {{- page.instituicao -}}
+          {%- if page.unidade and page.unidade != '' %} · {{ page.unidade }}{% endif -%}
+          {%- if page.cidade %} · {{ page.cidade }}{% if page.uf %}, {{ page.uf }}{% endif %}{% endif -%}
+        </p>
+      </header>
+
+      {%- if page.foto and page.foto != '' %}
+      <img class="lab-page__photo" src="{{ page.foto | relative_url }}" alt="{{ page.foto_alt | escape }}" loading="lazy">
+      {%- endif %}
+
+      <div class="prose">{{ content }}</div>
+
+      {%- if page.temas and page.temas.size > 0 %}
+      <ul class="lab-tags" aria-label="Temas de pesquisa">
+        {%- for t in page.temas %}
+        {%- assign tema = vocab.temas | where: 'id', t | first %}
+        <li class="lab-tag">{{ tema.nome | default: t }}</li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+
+      {%- if page.equipamentos and page.equipamentos.size > 0 %}
+      <h2 class="lab-page__h2">Equipamentos</h2>
+      <div class="lab-table-wrap">
+        <table class="lab-table">
+          <thead><tr><th scope="col">Equipamento</th><th scope="col">Técnica</th><th scope="col">Capacidades</th><th scope="col">Acesso</th></tr></thead>
+          <tbody>
+            {%- for eq in page.equipamentos %}
+            {%- assign cat = vocab.categorias | where: 'id', eq.categoria | first %}
+            {%- assign acesso = vocab.acessos | where: 'id', eq.acesso | first %}
+            <tr>
+              <td><strong>{{ eq.tipo }}</strong>{% if eq.modelo and eq.modelo != '' %}<span class="lab-table__model">{{ eq.modelo }}</span>{% endif %}</td>
+              <td class="lab-table__muted">{{ cat.nome | default: eq.categoria }}</td>
+              <td>{{ eq.capacidades }}</td>
+              <td>{{ acesso.nome | default: eq.acesso }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      {%- endif %}
+
+      {%- if page.atualizado %}
+      <p class="lab-page__updated">Atualizado em <time datetime="{{ page.atualizado | date: '%Y-%m-%d' }}">{{ page.atualizado | date: '%d.%m.%Y' }}</time> · informações enviadas pelo próprio laboratório</p>
+      {%- endif %}
+    </div>
+
+    <aside class="lab-contact" aria-label="Contato">
+      {%- if page.responsavel and page.responsavel != '' %}
+      <div><h2>Responsável</h2><p>{{ page.responsavel }}</p></div>
+      {%- endif %}
+      {%- if page.contato and page.contato != '' %}
+      <div><h2>Contato</h2><p><a href="mailto:{{ page.contato }}">{{ page.contato }}</a></p></div>
+      {%- endif %}
+      {%- if page.site and page.site != '' %}
+      <div><h2>Página do grupo</h2><p><a href="{{ page.site }}" target="_blank" rel="noopener">{{ page.site | remove: 'https://' | remove: 'http://' | remove: 'www.' }}</a></p></div>
+      {%- endif %}
+      {%- if page.agendamento and page.agendamento != '' %}
+      <div><h2>Agendamento</h2><p>
+        {%- if page.agendamento contains 'http' -%}
+        <a href="{{ page.agendamento }}" target="_blank" rel="noopener">Sistema de agendamento</a>
+        {%- else -%}
+        {{ page.agendamento }}
+        {%- endif -%}
+      </p></div>
+      {%- endif %}
+      {%- if page.contato and page.contato != '' %}
+      <a class="button" href="mailto:{{ page.contato }}?subject={{ 'REBRAPEV: contato sobre infraestrutura' | uri_escape }}">Entrar em contato</a>
+      {%- endif %}
+    </aside>
+  </div>
+</article>

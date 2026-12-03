@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Write the lab files of the infrastructure catalogue from the Google Sheet.
 
-The sheet has two tabs, each published as CSV ("Publicar na Web"):
+The sheet has two tabs, each read as CSV. In the REBRAPEV sheet the published
+copies are Site_Laboratorios and Site_Equipamentos, which hold only approved
+labs; the script still checks "publicar" itself:
 
   Laboratorios  one row per lab:
       id, publicar, nome, sigla, instituicao, unidade, cidade, uf, setor,

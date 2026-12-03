@@ -126,21 +126,25 @@ The labs are kept in a Google Sheet with two tabs:
 - Required for publication: `id`, `nome`, `instituição`, `cidade`, `uf`,
   `responsável`, `contato`. A lab missing one is skipped with a warning.
 
-Private notes (who was contacted, consent e-mails) go in a third tab that is
-**not** published.
+The sheet also has `Notas (privado)` for contact history and consent, and two
+generated tabs, `Site_Laboratorios` and `Site_Equipamentos`. These copy, by
+formula, only the labs marked `publicar = sim` and their instruments. They are
+the only tabs published, so cards still waiting for approval stay private. Do
+not edit them by hand.
 
 ### Sync from the sheet to the site
 
 `.github/workflows/sync-infraestrutura.yml` runs every day at 06:17 (São Paulo)
-and on demand. It downloads the two tabs as CSV, runs
+and on demand. It downloads the two `Site_` tabs as CSV, runs
 `scripts/planilha_para_fichas.py`, and commits any change to `_infraestrutura/`,
 which republishes the site (the same mechanism as the hero-image workflow).
 
 One-time setup:
 
-1. In the sheet: File → Share → Publish to the web. Publish the `Laboratorios`
-   tab as CSV and copy the link; do the same for `Equipamentos`. Publish only
-   these two tabs: what they contain becomes public.
+1. In the sheet: File → Share → Publish to the web. Publish the
+   `Site_Laboratorios` tab as CSV and copy the link; do the same for
+   `Site_Equipamentos`. Publish only these two tabs: anyone with the links can
+   read them, and the rest of the sheet stays private.
 2. In GitHub: Settings → Secrets and variables → Actions → Variables. Add
    `INFRA_LABORATORIOS_CSV` and `INFRA_EQUIPAMENTOS_CSV` with the two links.
 3. Actions → Sync infrastructure catalogue → Run workflow, to sync now instead

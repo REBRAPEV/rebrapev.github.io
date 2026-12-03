@@ -1,8 +1,9 @@
 name: Sync infrastructure catalogue
 
 # Rebuilds _infraestrutura/ from the REBRAPEV Google Sheet once a day, and on
-# demand (Actions → Sync infrastructure catalogue → Run workflow). The two
-# tabs' "Publish to the web" CSV links are stored as repository variables
+# demand (Actions → Sync infrastructure catalogue → Run workflow). The
+# "Publish to the web" CSV links of the Site_Laboratorios and Site_Equipamentos
+# tabs (approved labs only) are stored as repository variables
 # INFRA_LABORATORIOS_CSV and INFRA_EQUIPAMENTOS_CSV (Settings → Secrets and
 # variables → Actions → Variables). See README.md, "Infrastructure catalogue".
 

@@ -96,7 +96,7 @@ description: "Catálogo de equipamentos e técnicas disponíveis nos laboratóri
       <div class="cat-grid">
         {%- for lab in labs %}
         {%- capture search -%}
-          {{ lab.title }} {{ lab.sigla }} {{ lab.instituicao }} {{ lab.unidade }} {{ lab.cidade }} {{ lab.uf }} {{ lab.responsavel }}
+          {{ lab.title }} {{ lab.sigla }} {{ lab.instituicao }} {{ lab.unidade }} {{ lab.cidade }} {{ lab.uf }} {{ lab.responsavel }} {{ lab.content | strip_html }}
           {%- for eq in lab.equipamentos %} {{ eq.tipo }} {{ eq.modelo }} {{ eq.capacidades }}{% assign c = vocab.categorias | where: 'id', eq.categoria | first %} {{ c.nome }}{% endfor -%}
         {%- endcapture %}
         {%- assign lab_cats = lab.equipamentos | map: 'categoria' | uniq %}

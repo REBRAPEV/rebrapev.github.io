@@ -1,16 +1,23 @@
 name: Sync infrastructure catalogue
 
-# Rebuilds _infraestrutura/ from the REBRAPEV Google Sheet once a day, and on
-# demand (Actions → Sync infrastructure catalogue → Run workflow). The
-# "Publish to the web" CSV links of the Site_Laboratorios and Site_Equipamentos
-# tabs (approved labs only) are stored as repository variables
-# INFRA_LABORATORIOS_CSV and INFRA_EQUIPAMENTOS_CSV (Settings → Secrets and
-# variables → Actions → Variables). See README.md, "Infrastructure catalogue".
+# Rebuilds _infraestrutura/ from the REBRAPEV Google Sheet once a day, on
+# demand (Actions → Sync infrastructure catalogue → Run workflow), and right
+# after a change to the sync itself reaches main. It reads the "Publish to the
+# web" CSV links of the sheet's Site_Laboratorios and Site_Equipamentos tabs,
+# which hold approved labs only, so the links are not secret. Repository
+# variables INFRA_LABORATORIOS_CSV and INFRA_EQUIPAMENTOS_CSV, if set, take
+# precedence. See README.md, "Infrastructure catalogue".
 
 on:
   schedule:
     - cron: "17 9 * * *"   # 06:17 in São Paulo
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-infraestrutura.yml
+      - scripts/planilha_para_fichas.py
+      - _data/infraestrutura.yml
 
 permissions:
   contents: write
@@ -19,44 +26,28 @@ concurrency:
   group: sync-infraestrutura
   cancel-in-progress: false
 
+env:
+  LABS: ${{ vars.INFRA_LABORATORIOS_CSV || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQF4fk7bXiI4-Rj_DsgRzwMs8mws9e-hd-2mb3mFhsLodjOWo_CEnsdri2KylJXnJ3p8INrQl4BUOWy/pub?gid=4&single=true&output=csv' }}
+  EQUIP: ${{ vars.INFRA_EQUIPAMENTOS_CSV || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQF4fk7bXiI4-Rj_DsgRzwMs8mws9e-hd-2mb3mFhsLodjOWo_CEnsdri2KylJXnJ3p8INrQl4BUOWy/pub?gid=5&single=true&output=csv' }}
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Check that the sheet links are set
-        id: links
-        env:
-          LABS: ${{ vars.INFRA_LABORATORIOS_CSV }}
-          EQUIP: ${{ vars.INFRA_EQUIPAMENTOS_CSV }}
-        run: |
-          if [ -z "$LABS" ] || [ -z "$EQUIP" ]; then
-            echo "Repository variables INFRA_LABORATORIOS_CSV and INFRA_EQUIPAMENTOS_CSV are not set; nothing to do." >> "$GITHUB_STEP_SUMMARY"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Check out repository
-        if: steps.links.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python
-        if: steps.links.outputs.ready == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Write lab files from the sheet
-        if: steps.links.outputs.ready == 'true'
-        env:
-          LABS: ${{ vars.INFRA_LABORATORIOS_CSV }}
-          EQUIP: ${{ vars.INFRA_EQUIPAMENTOS_CSV }}
         run: |
           pip install --quiet pyyaml
           python scripts/planilha_para_fichas.py --laboratorios "$LABS" --equipamentos "$EQUIP"
 
       - name: Commit changes
-        if: steps.links.outputs.ready == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

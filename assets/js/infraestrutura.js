@@ -20,7 +20,7 @@
   const none = document.querySelector('[data-cat-none]');
   const clear = document.querySelector('[data-cat-clear]');
 
-  const fold = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const fold = (s) => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const checked = (name) => new Set(
     Array.from(panel.querySelectorAll(`input[name="${name}"]:checked`)).map((i) => i.value)
   );

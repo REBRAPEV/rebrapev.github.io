@@ -139,17 +139,17 @@ and on demand. It downloads the two `Site_` tabs as CSV, runs
 `scripts/planilha_para_fichas.py`, and commits any change to `_infraestrutura/`,
 which republishes the site (the same mechanism as the hero-image workflow).
 
-One-time setup:
+The two published links (the sheet's `Site_Laboratorios` and
+`Site_Equipamentos` tabs, published to the web as CSV) are written in the
+workflow file. They show only approved labs, which are public on the site
+anyway, so they are not secret. To point the sync at another sheet, change them
+there, or set repository variables `INFRA_LABORATORIOS_CSV` and
+`INFRA_EQUIPAMENTOS_CSV` (Settings → Secrets and variables → Actions →
+Variables), which take precedence.
 
-1. In the sheet: File → Share → Publish to the web. Publish the
-   `Site_Laboratorios` tab as CSV and copy the link; do the same for
-   `Site_Equipamentos`. Publish only these two tabs: anyone with the links can
-   read them, and the rest of the sheet stays private.
-2. In GitHub: Settings → Secrets and variables → Actions → Variables. Add
-   `INFRA_LABORATORIOS_CSV` and `INFRA_EQUIPAMENTOS_CSV` with the two links.
-3. Actions → Sync infrastructure catalogue → Run workflow, to sync now instead
-   of waiting for the next day. The run summary lists any warnings (unknown
-   category, missing contact, instrument without a lab).
+To sync now instead of waiting for the next morning: Actions → Sync
+infrastructure catalogue → Run workflow. The run summary lists any warnings
+(unknown category, missing contact, instrument without a lab).
 
 The script stops without changing anything if a tab cannot be read, so an
 unpublished or broken sheet never empties the catalogue. To run it locally:

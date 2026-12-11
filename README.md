@@ -122,7 +122,9 @@ The labs are kept in a Google Sheet with two tabs:
   several, separated by commas.
 - `atualizado`: date of the lab's last confirmation (`AAAA-MM-DD` or `DD/MM/AAAA`).
 - `foto`: a path such as `/assets/images/infraestrutura/<id>.jpg`, with the photo
-  added to the repository.
+  added to the repository (resized to about 900 px, location data removed). For
+  several photos, separate the paths with `;` and give `foto_alt` the same
+  number of `;`-separated captions; they are shown side by side.
 - Required for publication: `id`, `nome`, `instituição`, `cidade`, `uf`,
   `responsável`, `contato`. A lab missing one is skipped with a warning.
 

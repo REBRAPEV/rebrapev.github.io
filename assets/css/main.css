@@ -394,6 +394,10 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -.025em; color: var(--text); }
 .lab-page__sigla { color: var(--muted); font-weight: 600; }
 .lab-page__where { margin: 0 0 22px; color: var(--muted); font-size: 1.05rem; }
 .lab-page__photo { display: block; width: 100%; margin: 0 0 22px; border-radius: var(--radius); aspect-ratio: 16 / 9; object-fit: cover; }
+.lab-page__gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0 0 22px; }
+.lab-page__gallery figure { margin: 0; }
+.lab-page__gallery img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+.lab-page__gallery figcaption { margin-top: 6px; color: var(--muted); font-size: .82rem; }
 .lab-page .prose { max-width: none; }
 .lab-page__h2 { margin: 30px 0 10px; font-size: 1.35rem; }
 .lab-table-wrap { overflow-x: auto; }

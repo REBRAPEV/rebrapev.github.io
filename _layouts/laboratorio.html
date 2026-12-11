@@ -23,7 +23,21 @@ layout: default
       </header>
 
       {%- if page.foto and page.foto != '' %}
-      <img class="lab-page__photo" src="{{ page.foto | relative_url }}" alt="{{ page.foto_alt | escape }}" loading="lazy">
+      {%- assign fotos = page.foto | split: ';' %}
+      {%- assign fotos_alt = page.foto_alt | default: '' | split: ';' %}
+      {%- if fotos.size > 1 %}
+      <div class="lab-page__gallery">
+        {%- for f in fotos %}
+        {%- assign alt = fotos_alt[forloop.index0] | default: '' | strip %}
+        <figure>
+          <img src="{{ f | strip | relative_url }}" alt="{{ alt | escape }}" loading="lazy">
+          {%- if alt != '' %}<figcaption>{{ alt }}</figcaption>{% endif %}
+        </figure>
+        {%- endfor %}
+      </div>
+      {%- else %}
+      <img class="lab-page__photo" src="{{ page.foto | strip | relative_url }}" alt="{{ page.foto_alt | escape }}" loading="lazy">
+      {%- endif %}
       {%- endif %}
 
       <div class="prose">{{ content }}</div>
